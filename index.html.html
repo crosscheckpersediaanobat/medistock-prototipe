@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediStock v2 — Prototipe Pemantauan Persediaan & Kedaluwarsa Obat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+.banner{background:#fef3c7;color:#78350f;padding:8px 16px;font-size:12px;text-align:center;border-bottom:1px solid #fde68a}
+.app{display:flex;min-height:calc(100vh - 34px)}
+.side{width:235px;background:#0f766e;color:#fff;padding:22px 14px;flex-shrink:0}
+.logo{font-size:22px;font-weight:700}.logo span{color:#5eead4}
+.tag{font-size:11px;opacity:.8;margin:2px 0 22px}
+.nav button{display:block;width:100%;text-align:left;background:none;border:none;color:#ccfbf1;padding:11px 12px;border-radius:8px;font-size:14px;margin-bottom:4px;cursor:pointer}
+.nav button.on,.nav button:hover{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+.nav .badge{float:right;background:#dc2626;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;line-height:18px}
+.user{margin-top:24px;font-size:11px;background:rgba(0,0,0,.15);padding:10px;border-radius:8px;line-height:1.5}
+.main{flex:1;padding:24px 28px;overflow-x:auto}
+h1{font-size:21px}.sub{color:#64748b;font-size:13px;margin:3px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.07);border-left:4px solid #0f766e}
+.card.w{border-left-color:#f59e0b}.card.d{border-left-color:#dc2626}.card.b{border-left-color:#4f46e5}
+.card .l{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.4px}.card .n{font-size:26px;font-weight:700;margin-top:4px}
+.panel{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.07);margin-bottom:18px}
+.ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+h2{font-size:16px}h3{font-size:14px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#64748b;font-size:11px;text-transform:uppercase;padding:8px;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #eef2f6}tr:hover td{background:#f8fafc}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.ok{background:#dcfce7;color:#166534}.soon{background:#fef3c7;color:#92400e}.exp{background:#fee2e2;color:#991b1b}.low{background:#e0e7ff;color:#3730a3}.gray{background:#e2e8f0;color:#475569}
+input,select{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;width:100%}
+input:focus,select:focus{border-color:#0f766e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.f label{display:block;font-size:11px;font-weight:600;color:#475569;margin-bottom:3px}
+.btn{background:#0f766e;color:#fff;border:none;padding:9px 15px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{background:#115e59}.btn.g{background:#e2e8f0;color:#334155}.btn.r{background:#dc2626}.btn.s{padding:5px 10px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input,.row select{width:auto}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;display:none;line-height:1.5}
+.msg.ok{background:#dcfce7;color:#166534;display:block}.msg.er{background:#fee2e2;color:#991b1b;display:block}
+.alert{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:13px}
+.alert.exp{background:#fee2e2}.alert.soon{background:#fef3c7}.alert.low{background:#e0e7ff}
+.alert .t{flex:1}
+.steps{counter-reset:s;list-style:none}.steps li{counter-increment:s;padding:8px 0 8px 34px;position:relative;border-bottom:1px dashed #e2e8f0}
+.steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:23px;height:23px;border-radius:50%;background:#0f766e;color:#fff;text-align:center;line-height:23px;font-size:12px;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-bottom:6px}
+.flow span{background:#ccfbf1;color:#115e59;padding:5px 10px;border-radius:6px;font-weight:600}
+.empty{text-align:center;color:#94a3b8;padding:18px}
+.hide{display:none}
+@media(max-width:800px){.side{display:none}.main{padding:14px}}
+</style>
+</head>
+<body>
+<div class="banner">PROTOTIPE AKADEMIK — seluruh data adalah <b>data dummy</b>. Bukan untuk keputusan klinis dan tidak menggantikan kewenangan tenaga kefarmasian.</div>
+<div class="app">
+<aside class="side">
+  <div class="logo">Medi<span>Stock</span></div>
+  <div class="tag">Pemantauan Persediaan &amp; Kedaluwarsa</div>
+  <nav class="nav" id="nav">
+    <button data-p="dash" class="on">📊 Dashboard &amp; Peringatan <span class="badge" id="nbAlert">0</span></button>
+    <button data-p="in">📥 Penerimaan Obat</button>
+    <button data-p="out">📤 Pengeluaran (FEFO)</button>
+    <button data-p="log">🧾 Riwayat &amp; Laporan</button>
+    <button data-p="sim">🎬 Panduan Simulasi</button>
+  </nav>
+  <div class="user">Pengguna (dummy):<br><b>apt. Contoh Apoteker</b><br>Apotek Sehat Dummy<br>Tanggal sistem: <b id="tglSis"></b></div>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<section id="p-dash">
+  <h1>Dashboard &amp; Peringatan</h1>
+  <div class="sub">Bagian 1 — ringkasan stok, status kedaluwarsa per batch, dan tindakan lanjut</div>
+  <div class="cards">
+    <div class="card"><div class="l">Jenis Obat</div><div class="n" id="sTot">0</div></div>
+    <div class="card b"><div class="l">Total Unit Tersedia</div><div class="n" id="sUnit">0</div></div>
+    <div class="card w"><div class="l">Batch ≤ 90 Hari</div><div class="n" id="sSoon">0</div></div>
+    <div class="card d"><div class="l">Batch Kedaluwarsa</div><div class="n" id="sExp">0</div></div>
+    <div class="card b"><div class="l">Stok ≤ Batas Minimum</div><div class="n" id="sLow">0</div></div>
+    <div class="card d"><div class="l">Nilai Kedaluwarsa (Rp)</div><div class="n" id="sVal" style="font-size:20px">0</div></div>
+  </div>
+  <div class="panel"><div class="ph"><h2>🔔 Peringatan Aktif</h2></div><div id="alerts"></div></div>
+  <div class="panel">
+    <div class="ph"><h2>Stok per Batch (urut ED terdekat)</h2>
+      <div class="row"><input id="q" placeholder="Cari obat / batch..." oninput="renderTable()">
+      <select id="flt" onchange="renderTable()"><option value="all">Semua</option><option value="exp">Kedaluwarsa</option><option value="soon">≤ 90 hari</option><option value="ok">Aman</option><option value="zero">Stok 0</option></select></div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Obat</th><th>Kategori</th><th>Batch</th><th>ED</th><th>Sisa Hari</th><th>Stok</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="empty hide" id="emp">Tidak ada data.</div>
+  </div>
+  <div class="panel"><h2 style="margin-bottom:10px">Ringkasan Stok per Obat vs Batas Minimum (ROP)</h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Obat</th><th>Stok Layak Pakai</th><th>Batas Min.</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbSum"></tbody></table></div></div>
+</section>
+
+<!-- PENERIMAAN -->
+<section id="p-in" class="hide">
+  <h1>Penerimaan Obat</h1>
+  <div class="sub">Bagian 2 — catat obat masuk (batch &amp; ED). Data langsung memperbarui Dashboard.</div>
+  <div class="panel">
+    <div class="grid">
+      <div class="f"><label>Nama Obat</label><select id="inObat"></select></div>
+      <div class="f"><label>No. Batch</label><input id="inBatch" placeholder="cth. B2612-01"></div>
+      <div class="f"><label>Tanggal Kedaluwarsa (ED)</label><input type="date" id="inExp"></div>
+      <div class="f"><label>Jumlah Diterima</label><input type="number" id="inQty" min="1" value="50"></div>
+      <div class="f"><label>Pemasok (dummy)</label><select id="inSup"><option>PBF Sehat Dummy</option><option>PBF Medika Dummy</option><option>PBF Farma Dummy</option></select></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="doIn()">Simpan Penerimaan</button><button class="btn g" onclick="fillScenario()">Isi contoh skenario</button></div>
+    <div id="inMsg" class="msg"></div>
+  </div>
+  <div class="panel"><h2 style="margin-bottom:8px">5 Penerimaan Terakhir</h2><div style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Obat</th><th>Batch</th><th>ED</th><th>Jumlah</th><th>Pemasok</th></tr></thead><tbody id="tbIn"></tbody></table></div></div>
+</section>
+
+<!-- PENGELUARAN -->
+<section id="p-out" class="hide">
+  <h1>Pengeluaran Obat (FEFO)</h1>
+  <div class="sub">Bagian 3 — sistem mengambil stok dari batch dengan ED terdekat terlebih dahulu dan melewati batch kedaluwarsa.</div>
+  <div class="panel">
+    <div class="grid">
+      <div class="f"><label>Nama Obat</label><select id="outObat" onchange="previewOut()"></select></div>
+      <div class="f"><label>Jumlah Keluar</label><input type="number" id="outQty" min="1" value="20" oninput="previewOut()"></div>
+      <div class="f"><label>Keperluan (dummy)</label><select id="outFor"><option>Penjualan resep (dummy)</option><option>Penjualan bebas (dummy)</option><option>Pemakaian internal</option></select></div>
+    </div>
+    <div id="outPrev" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="doOut()">Konfirmasi Pengeluaran</button></div>
+    <div id="outMsg" class="msg"></div>
+  </div>
+</section>
+
+<!-- LOG -->
+<section id="p-log" class="hide">
+  <h1>Riwayat &amp; Laporan</h1>
+  <div class="sub">Pencatatan seluruh transaksi (audit trail) untuk pelaporan</div>
+  <div class="cards">
+    <div class="card"><div class="l">Total Transaksi</div><div class="n" id="lT">0</div></div>
+    <div class="card b"><div class="l">Unit Masuk</div><div class="n" id="lIn">0</div></div>
+    <div class="card"><div class="l">Unit Keluar</div><div class="n" id="lOut">0</div></div>
+    <div class="card d"><div class="l">Unit Dimusnahkan / Retur</div><div class="n" id="lDis">0</div></div>
+  </div>
+  <div class="panel"><div class="ph"><h2>Riwayat Transaksi</h2><div class="row"><button class="btn g s" onclick="exportCSV()">⬇ Ekspor CSV</button><button class="btn r s" onclick="resetData()">Reset Data Dummy</button></div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Obat</th><th>Batch</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="tbLog"></tbody></table></div></div>
+</section>
+
+<!-- SIMULASI -->
+<section id="p-sim" class="hide">
+  <h1>Panduan Simulasi Penggunaan</h1>
+  <div class="sub">Satu skenario pelayanan kefarmasian (data dummy) — untuk demo dan perekaman video</div>
+  <div class="panel">
+    <h2 style="margin-bottom:8px">Alur Sistem</h2>
+    <div class="flow"><span>Obat diterima</span>→<span>Catat batch &amp; ED</span>→<span>Simpan di stok</span>→<span>Dikeluarkan (FEFO)</span>→<span>Peringatan ED / stok min.</span>→<span>Retur / Pemusnahan</span></div>
+  </div>
+  <div class="panel">
+    <h2 style="margin-bottom:6px">Skenario: Shift pagi Apotek Sehat Dummy</h2>
+    <ol class="steps">
+      <li>Buka <b>Dashboard</b>. Perhatikan peringatan: ada batch kedaluwarsa, batch ≤ 90 hari, dan obat di bawah batas minimum. <button class="btn s g" onclick="go('dash')">Ke Dashboard</button></li>
+      <li>Tangani batch kedaluwarsa: klik <b>Musnahkan</b> / <b>Retur</b> pada batch berstatus merah. Stok batch menjadi 0 dan tercatat di Riwayat.</li>
+      <li>Obat <b>Amlodipine 5 mg</b> di bawah batas minimum. Buka <b>Penerimaan</b>, klik <i>Isi contoh skenario</i>, lalu simpan. <button class="btn s g" onclick="go('in')">Ke Penerimaan</button></li>
+      <li>Kembali ke Dashboard: status Amlodipine berubah menjadi aman dan batch baru muncul.</li>
+      <li>Buka <b>Pengeluaran</b>, pilih <b>Amoxicillin 500 mg</b>, jumlah 60. Perhatikan pratinjau: stok diambil dari batch ED terdekat lebih dulu (FEFO). <button class="btn s g" onclick="go('out')">Ke Pengeluaran</button></li>
+      <li>Konfirmasi pengeluaran, lalu cek <b>Riwayat &amp; Laporan</b> sebagai bukti pencatatan. <button class="btn s g" onclick="go('log')">Ke Riwayat</button></li>
+    </ol>
+  </div>
+  <div class="panel">
+    <h2 style="margin-bottom:6px">Indikator Keberhasilan yang Dapat Diukur</h2>
+    <table><tbody>
+      <tr><td><b>1.</b> Persentase obat kedaluwarsa</td><td>Nilai kedaluwarsa ÷ nilai persediaan (kartu "Nilai Kedaluwarsa" di Dashboard)</td></tr>
+      <tr><td><b>2.</b> Akurasi stok</td><td>Stok sistem dibandingkan stok fisik (stock opname)</td></tr>
+      <tr><td><b>3.</b> Waktu pengecekan ED</td><td>Waktu cek manual vs waktu cek lewat dashboard</td></tr>
+      <tr><td><b>4.</b> Kejadian stok kosong</td><td>Jumlah obat di bawah batas minimum per bulan</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+</main></div>
+
+<script>
+const TODAY=new Date("2026-12-17T00:00:00");
+const KEY="medistock_v2";
+const MASTER=[
+ {id:1,name:"Paracetamol 500 mg",cat:"Analgesik",unit:"tablet",min:150,price:500},
+ {id:2,name:"Amoxicillin 500 mg",cat:"Antibiotik",unit:"kapsul",min:100,price:1500},
+ {id:3,name:"Ibuprofen 400 mg",cat:"Antiinflamasi",unit:"tablet",min:60,price:1200},
+ {id:4,name:"Cetirizine 10 mg",cat:"Antihistamin",unit:"tablet",min:60,price:900},
+ {id:5,name:"Omeprazole 20 mg",cat:"Antasida/PPI",unit:"kapsul",min:50,price:2500},
+ {id:6,name:"Metformin 500 mg",cat:"Antidiabetik",unit:"tablet",min:120,price:700},
+ {id:7,name:"Amlodipine 5 mg",cat:"Antihipertensi",unit:"tablet",min:60,price:800},
+ {id:8,name:"Salbutamol Inhaler",cat:"Bronkodilator",unit:"inhaler",min:10,price:65000},
+ {id:9,name:"Simvastatin 20 mg",cat:"Antihiperlipidemia",unit:"tablet",min:50,price:1100},
+ {id:10,name:"Captopril 25 mg",cat:"Antihipertensi",unit:"tablet",min:50,price:600},
+ {id:11,name:"Loratadine 10 mg",cat:"Antihistamin",unit:"tablet",min:40,price:850},
+ {id:12,name:"Ranitidine 150 mg",cat:"Antasida/PPI",unit:"tablet",min:30,price:700},
+ {id:13,name:"Vitamin C 500 mg",cat:"Suplemen",unit:"tablet",min:100,price:400},
+ {id:14,name:"ORS (Oralit) Sachet",cat:"Rehidrasi",unit:"sachet",min:40,price:2000},
+ {id:15,name:"Antasida DOEN Tablet",cat:"Antasida/PPI",unit:"tablet",min:80,price:300},
+ {id:16,name:"Ciprofloxacin 500 mg",cat:"Antibiotik",unit:"tablet",min:40,price:2200},
+ {id:17,name:"Dexamethasone 0.5 mg",cat:"Kortikosteroid",unit:"tablet",min:50,price:350},
+ {id:18,name:"Salep Hidrokortison 2,5%",cat:"Dermatologi",unit:"tube",min:15,price:12000}
+];
+const SEED_B=[
+ [1,"PCT-A01","2027-08-15",250],[1,"PCT-A02","2027-03-10",120],
+ [2,"AMX-B11","2027-02-10",45],[2,"AMX-B12","2027-06-20",80],[2,"AMX-B09","2026-12-30",30],
+ [3,"IBU-C05","2027-01-05",30],[3,"IBU-C03","2026-11-20",25],
+ [4,"CTZ-D02","2026-12-28",150],
+ [5,"OMP-E07","2026-11-30",40],[5,"OMP-E08","2027-09-01",20],
+ [6,"MET-F01","2028-03-20",210],
+ [7,"AML-G04","2027-06-12",8],
+ [8,"SAL-H02","2026-12-05",6],[8,"SAL-H03","2027-05-18",12],
+ [9,"SIM-I01","2027-10-10",90],
+ [10,"CAP-J02","2027-04-22",70],
+ [11,"LOR-K01","2027-02-28",35],
+ [12,"RAN-L01","2026-10-15",60],
+ [13,"VTC-M01","2027-12-01",300],
+ [14,"ORS-N01","2027-01-20",45],
+ [15,"ANT-O01","2028-01-15",200],
+ [16,"CIP-P01","2027-03-30",25],
+ [17,"DEX-Q01","2027-07-07",120],
+ [18,"HDK-R01","2027-01-12",10]
+];
+let S;
+function seed(){
+  S={nextB:100,batches:SEED_B.map((b,i)=>({id:i+1,obat:b[0],batch:b[1],exp:b[2],qty:b[3],init:b[3]})),log:[
+    {t:"2026-12-10 09:15",type:"MASUK",obat:1,batch:"PCT-A01",qty:250,note:"PBF Sehat Dummy"},
+    {t:"2026-12-12 14:02",type:"KELUAR",obat:2,batch:"AMX-B11",qty:15,note:"Penjualan resep (dummy)"}
+  ]};save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const x=localStorage.getItem(KEY);if(x){S=JSON.parse(x);return}}catch(e){}seed()}
+const M=id=>MASTER.find(m=>m.id==id);
+const days=d=>Math.ceil((new Date(d+"T00:00:00")-TODAY)/864e5);
+const fmtD=d=>new Date(d+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"});
+const rp=n=>"Rp"+n.toLocaleString("id-ID");
+const now=()=>"2026-12-17 "+new Date().toTimeString().slice(0,5);
+function st(b){const d=days(b.exp);
+  if(b.qty===0)return{k:"zero",l:"Stok 0",c:"gray"};
+  if(d<0)return{k:"exp",l:"Kedaluwarsa",c:"exp"};
+  if(d<=90)return{k:"soon",l:"≤ 90 hari",c:"soon"};
+  return{k:"ok",l:"Aman",c:"ok"}}
+function usable(id){return S.batches.filter(b=>b.obat==id&&b.qty>0&&days(b.exp)>=0).reduce((a,b)=>a+b.qty,0)}
+function addLog(type,obat,batch,qty,note){S.log.unshift({t:now(),type,obat,batch,qty,note});}
+
+function render(){renderStats();renderAlerts();renderTable();renderSum();renderIn();renderLog();previewOut();
+  document.getElementById("tglSis").textContent=fmtD("2026-12-17")}
+function renderStats(){
+  const act=S.batches.filter(b=>b.qty>0);
+  const ex=act.filter(b=>days(b.exp)<0), so=act.filter(b=>days(b.exp)>=0&&days(b.exp)<=90);
+  const low=MASTER.filter(m=>usable(m.id)<=m.min);
+  sTot.textContent=MASTER.length;
+  sUnit.textContent=MASTER.reduce((a,m)=>a+usable(m.id),0).toLocaleString("id-ID");
+  sSoon.textContent=so.length;sExp.textContent=ex.length;sLow.textContent=low.length;
+  sVal.textContent=rp(ex.reduce((a,b)=>a+b.qty*M(b.obat).price,0));
+  nbAlert.textContent=ex.length+so.length+low.length}
+function renderAlerts(){
+  const act=S.batches.filter(b=>b.qty>0);let h="";
+  act.filter(b=>days(b.exp)<0).forEach(b=>h+=`<div class="alert exp"><span class="pill exp">KEDALUWARSA</span><div class="t"><b>${M(b.obat).name}</b> batch ${b.batch} — ED ${fmtD(b.exp)}, sisa ${b.qty} ${M(b.obat).unit}</div><button class="btn r s" onclick="disp(${b.id},'MUSNAH')">Musnahkan</button><button class="btn g s" onclick="disp(${b.id},'RETUR')">Retur</button></div>`);
+  act.filter(b=>days(b.exp)>=0&&days(b.exp)<=90).sort((a,b)=>a.exp.localeCompare(b.exp)).forEach(b=>h+=`<div class="alert soon"><span class="pill soon">≤ 90 HARI</span><div class="t"><b>${M(b.obat).name}</b> batch ${b.batch} — ED ${fmtD(b.exp)} (${days(b.exp)} hari), stok ${b.qty}. Prioritaskan keluar (FEFO).</div><button class="btn s g" onclick="goOut(${b.obat})">Keluarkan</button></div>`);
+  MASTER.filter(m=>usable(m.id)<=m.min).forEach(m=>h+=`<div class="alert low"><span class="pill low">STOK MINIM</span><div class="t"><b>${m.name}</b> — stok layak pakai ${usable(m.id)} ≤ batas minimum ${m.min}.</div><button class="btn s g" onclick="goIn(${m.id})">Terima Stok</button></div>`);
+  alerts.innerHTML=h||'<div class="empty">Tidak ada peringatan. 🎉</div>'}
+function renderTable(){
+  const q=document.getElementById("q").value.toLowerCase(),f=document.getElementById("flt").value;
+  const rows=S.batches.filter(b=>(M(b.obat).name+b.batch).toLowerCase().includes(q)).filter(b=>f==="all"||st(b).k===f).sort((a,b)=>a.exp.localeCompare(b.exp));
+  tb.innerHTML=rows.map(b=>{const s=st(b),m=M(b.obat);return `<tr><td><b>${m.name}</b></td><td>${m.cat}</td><td>${b.batch}</td><td>${fmtD(b.exp)}</td><td>${days(b.exp)}</td><td>${b.qty} ${m.unit}</td><td><span class="pill ${s.c}">${s.l}</span></td><td>${s.k==="exp"?`<button class="btn r s" onclick="disp(${b.id},'MUSNAH')">Musnahkan</button> <button class="btn g s" onclick="disp(${b.id},'RETUR')">Retur</button>`:"—"}</td></tr>`}).join("");
+  emp.classList.toggle("hide",rows.length>0)}
+function renderSum(){
+  tbSum.innerHTML=MASTER.map(m=>{const u=usable(m.id),low=u<=m.min;return `<tr><td><b>${m.name}</b></td><td>${u} ${m.unit}</td><td>${m.min}</td><td><span class="pill ${low?"low":"ok"}">${low?"Di bawah/sama batas minimum":"Aman"}</span></td><td>${low?`<button class="btn s g" onclick="goIn(${m.id})">Terima Stok</button>`:"—"}</td></tr>`}).join("")}
+function fillSelects(){
+  const o=MASTER.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+  inObat.innerHTML=o;outObat.innerHTML=o}
+function renderIn(){
+  tbIn.innerHTML=S.log.filter(l=>l.type==="MASUK").slice(0,5).map(l=>{const b=S.batches.find(x=>x.batch===l.batch&&x.obat==l.obat);return `<tr><td>${l.t}</td><td>${M(l.obat).name}</td><td>${l.batch}</td><td>${b?fmtD(b.exp):"-"}</td><td>${l.qty}</td><td>${l.note}</td></tr>`}).join("")||'<tr><td colspan="6" class="empty">Belum ada.</td></tr>'}
+function renderLog(){
+  const c=t=>S.log.filter(l=>l.type===t).reduce((a,l)=>a+l.qty,0);
+  lT.textContent=S.log.length;lIn.textContent=c("MASUK");lOut.textContent=c("KELUAR");lDis.textContent=c("MUSNAH")+c("RETUR");
+  const cl={MASUK:"ok",KELUAR:"low",MUSNAH:"exp",RETUR:"soon"};
+  tbLog.innerHTML=S.log.map(l=>`<tr><td>${l.t}</td><td><span class="pill ${cl[l.type]}">${l.type}</span></td><td>${M(l.obat).name}</td><td>${l.batch}</td><td>${l.qty}</td><td>${l.note}</td></tr>`).join("")}
+
+function msg(el,t,ok){el.className="msg "+(ok?"ok":"er");el.innerHTML=t}
+function doIn(){
+  const obat=+inObat.value,batch=inBatch.value.trim(),exp=inExp.value,qty=parseInt(inQty.value);
+  if(!batch||!exp||!(qty>0))return msg(inMsg,"Lengkapi No. Batch, ED, dan jumlah (> 0).",false);
+  if(days(exp)<0)return msg(inMsg,"ED sudah lewat. Obat kedaluwarsa tidak boleh diterima — tolak dan kembalikan ke pemasok.",false);
+  if(days(exp)<=90&&!confirm("ED kurang dari 90 hari (sisa "+days(exp)+" hari). Tetap terima?"))return;
+  S.batches.push({id:S.nextB++,obat,batch,exp,qty,init:qty});
+  addLog("MASUK",obat,batch,qty,inSup.value);save();render();
+  msg(inMsg,`✔ Tercatat: ${M(obat).name}, batch ${batch}, ${qty} ${M(obat).unit}. Dashboard telah diperbarui (stok layak pakai kini ${usable(obat)}).`,true)}
+function fillScenario(){inObat.value=7;inBatch.value="AML-G05";inExp.value="2028-02-15";inQty.value=120;inSup.selectedIndex=0}
+function fefoPlan(obat,qty){
+  const bs=S.batches.filter(b=>b.obat==obat&&b.qty>0&&days(b.exp)>=0).sort((a,b)=>a.exp.localeCompare(b.exp));
+  let need=qty,plan=[];for(const b of bs){if(need<=0)break;const t=Math.min(b.qty,need);plan.push({b,t});need-=t}
+  return{plan,short:need}}
+function previewOut(){
+  if(!window.outObat||!outObat.value)return;
+  const obat=+outObat.value,qty=parseInt(outQty.value)||0,{plan,short}=fefoPlan(obat,qty);
+  const skip=S.batches.filter(b=>b.obat==obat&&b.qty>0&&days(b.exp)<0);
+  let h=`<h3>Pratinjau alokasi FEFO — stok layak pakai: ${usable(obat)} ${M(obat).unit}</h3>`;
+  h+=plan.length?`<table><thead><tr><th>Urutan</th><th>Batch</th><th>ED</th><th>Ambil</th><th>Sisa Setelah</th></tr></thead><tbody>${plan.map((p,i)=>`<tr><td>${i+1}</td><td>${p.b.batch}</td><td>${fmtD(p.b.exp)}</td><td>${p.t}</td><td>${p.b.qty-p.t}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Tidak ada stok layak pakai.</div>';
+  if(short>0)h+=`<div class="msg er" style="display:block">Stok tidak mencukupi — kurang ${short} ${M(obat).unit}.</div>`;
+  if(skip.length)h+=`<div class="msg er" style="display:block">⚠ Batch kedaluwarsa dilewati otomatis: ${skip.map(b=>b.batch).join(", ")}.</div>`;
+  outPrev.innerHTML=h}
+function doOut(){
+  const obat=+outObat.value,qty=parseInt(outQty.value);
+  if(!(qty>0))return msg(outMsg,"Jumlah harus lebih dari 0.",false);
+  const {plan,short}=fefoPlan(obat,qty);
+  if(short>0)return msg(outMsg,`Stok tidak mencukupi (kurang ${short}).`,false);
+  plan.forEach(p=>{p.b.qty-=p.t;addLog("KELUAR",obat,p.b.batch,p.t,outFor.value)});
+  save();render();
+  msg(outMsg,`✔ ${qty} ${M(obat).unit} ${M(obat).name} dikeluarkan dari ${plan.length} batch (FEFO). Sisa layak pakai: ${usable(obat)}.`,true)}
+function disp(id,type){
+  const b=S.batches.find(x=>x.id===id);if(!b)return;
+  if(!confirm(`${type==="MUSNAH"?"Musnahkan":"Retur"} ${b.qty} ${M(b.obat).unit} ${M(b.obat).name} batch ${b.batch}?\n(Simulasi — dummy)`))return;
+  addLog(type,b.obat,b.batch,b.qty,type==="MUSNAH"?"Pemusnahan obat kedaluwarsa (dummy)":"Retur ke pemasok (dummy)");
+  b.qty=0;save();render()}
+function exportCSV(){
+  const r=[["Waktu","Jenis","Obat","Batch","Jumlah","Keterangan"],...S.log.map(l=>[l.t,l.type,M(l.obat).name,l.batch,l.qty,l.note])];
+  const csv=r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="riwayat-medistock-dummy.csv";a.click()}
+function resetData(){if(confirm("Kembalikan semua ke data dummy awal?")){seed();render()}}
+
+function go(p){["dash","in","out","log","sim"].forEach(x=>document.getElementById("p-"+x).classList.toggle("hide",x!==p));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));window.scrollTo(0,0)}
+function goOut(id){go("out");outObat.value=id;previewOut()}
+function goIn(id){go("in");inObat.value=id}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+load();fillSelects();render();
+</script>
+</body></html>
